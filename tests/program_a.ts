@@ -1,14 +1,15 @@
 import * as anchor from "@coral-xyz/anchor";
 import { Program } from "@coral-xyz/anchor";
 import { ProgramA } from "../target/types/program_a";
-//import { ProgramB } from "../target/types/program_b";
+import { ProgramB } from "../target/types/program_b";
 import { PublicKey } from "@solana/web3.js";
 
 describe("program_a", () => {
   // Configure the client to use the local cluster.
   anchor.setProvider(anchor.AnchorProvider.env());
 
-  const program = anchor.workspace.ProgramA as Program<ProgramA>;
+  const programA = anchor.workspace.ProgramA as Program<ProgramA>;
+  const programB = anchor.workspace.ProgramB as Program<ProgramB>;
   let signer = anchor.web3.Keypair.generate();
 
 
@@ -16,16 +17,17 @@ describe("program_a", () => {
 
     let [pda_address, _bump] = PublicKey.findProgramAddressSync(
       [Buffer.from("ackee"), signer.publicKey.toBuffer()],
-      program.programId
+      programA.programId
     );
 
-    await airdrop(program.provider.connection, pda_address, 500_000_000_000);
+    await airdrop(programA.provider.connection, pda_address, 500_000_000_000);
 
     
-    const tx = await program.methods.initialize().accounts({
+    const tx = await programA.methods.initialize().accounts({
       pdaAccount: pda_address,
       signer: signer.publicKey,
       systemProgram: anchor.web3.SystemProgram.programId,
+      programB: programB.programId,
     }).signers([signer]).rpc();
     
     console.log("Your transaction signature", tx);
