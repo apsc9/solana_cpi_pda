@@ -870,6 +870,7 @@ name = "program_a"
 version = "0.1.0"
 dependencies = [
  "anchor-lang",
+ "blake3",
  "program_b",
 ]
 
